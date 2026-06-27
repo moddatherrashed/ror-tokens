@@ -1,0 +1,50 @@
+{
+  "name": "ror-tokens",
+  "version": "1.0.1",
+  "description": "Stateless signed tokens with no expiration. Named after sumud and UN Resolution 194 — the Right of Return.",
+  "author": "Mouddther Mustafa",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "spec",
+    "README.md",
+    "LICENSE",
+    "docs/assets/logo.png"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc",
+    "test": "ts-node src/test.ts",
+    "prepublishOnly": "yarn build && yarn test",
+    "prepack": "yarn build"
+  },
+  "keywords": [
+    "auth",
+    "token",
+    "jwt",
+    "stateless",
+    "offline",
+    "sumud",
+    "right-of-return",
+    "humanitarian",
+    "hmac",
+    "no-expiry"
+  ],
+  "devDependencies": {
+    "@types/node": "^26.0.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^6.0.3"
+  }
+}

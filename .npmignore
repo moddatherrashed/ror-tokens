@@ -1,0 +1,5 @@
+src/
+docs/
+tsconfig.json
+yarn.lock
+*.tsbuildinfo

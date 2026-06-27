@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Playground — ror</title>
+  <meta name="description" content="Interactive playground for ror-tokens — create, verify, and parse tokens in your browser.">
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="site-brand">
+        <a href="index.html" class="site-logo-link">
+          <img src="assets/logo.png" alt="ror — Key of Return" class="site-logo" width="52" height="52">
+        </a>
+        <p class="site-subtitle">Playground</p>
+      </div>
+      <nav class="site-nav">
+        <a href="index.html">Docs</a>
+        <a href="playground.html" class="active">Playground</a>
+        <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="playground-header">
+    <h1>Token playground</h1>
+    <p>Create, verify, and parse ROR tokens — entirely in your browser. Nothing is sent to a server.</p>
+  </div>
+
+  <div class="playground-wrap">
+    <div class="notice notice-info">
+      Demo only. Use a throwaway secret, not a production key. Tokens created here are compatible with the <code>ror-tokens</code> npm package.
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">Key</div>
+        <h3>Shared secret</h3>
+      </div>
+      <div class="form-group">
+        <label for="secret">HMAC signing key</label>
+        <input type="password" id="secret" value="demo-secret-change-me" autocomplete="off">
+        <p class="hint">Used across all operations below.</p>
+      </div>
+    </div>
+
+    <div class="tabs-outer">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="claim" role="tab">Claim</button>
+        <button class="tab" data-tab="verify" role="tab">Verify</button>
+        <button class="tab" data-tab="remember" role="tab">Remember</button>
+        <button class="tab" data-tab="relinquish" role="tab">Relinquish</button>
+        <button class="tab" data-tab="decode" role="tab">Decode</button>
+      </div>
+
+      <div class="panel-wrap">
+        <!-- Claim -->
+        <section class="panel active" id="panel-claim" role="tabpanel">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">＋</div>
+              <h3>Issue a new claim</h3>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="claim-subject">Subject</label>
+                <input type="text" id="claim-subject" value="user-123" placeholder="user-123">
+              </div>
+              <div class="form-group">
+                <label for="claim-origin">Origin</label>
+                <input type="text" id="claim-origin" value="your-app" placeholder="your-app">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="claim-data">Optional data (JSON)</label>
+              <textarea id="claim-data" placeholder='{ "role": "admin" }'></textarea>
+            </div>
+            <div class="btn-row" style="justify-content: flex-start; margin-bottom: 0;">
+              <button class="btn" id="btn-claim">Create claim</button>
+              <button class="btn btn-secondary" id="btn-copy-claim" disabled>Copy token</button>
+            </div>
+            <div id="claim-token" class="token-display" hidden></div>
+            <div id="claim-output" class="output empty">Result will appear here.</div>
+          </div>
+        </section>
+
+        <!-- Verify -->
+        <section class="panel" id="panel-verify" role="tabpanel">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">✓</div>
+              <h3>Verify a token</h3>
+            </div>
+            <div class="form-group">
+              <label for="verify-token">Token</label>
+              <textarea id="verify-token" placeholder="Paste a ROR token here..."></textarea>
+            </div>
+            <div class="btn-row" style="justify-content: flex-start; margin-bottom: 0;">
+              <button class="btn" id="btn-verify">Verify</button>
+              <button class="btn btn-secondary" id="btn-use-last">Use last token</button>
+            </div>
+            <div id="verify-stats" class="stats" hidden></div>
+            <div id="verify-output" class="output empty">Verification result will appear here.</div>
+          </div>
+        </section>
+
+        <!-- Remember -->
+        <section class="panel" id="panel-remember" role="tabpanel">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">↳</div>
+              <h3>Pass to the next generation</h3>
+            </div>
+            <div class="form-group">
+              <label for="remember-parent">Parent token</label>
+              <textarea id="remember-parent" placeholder="Paste the parent token..."></textarea>
+            </div>
+            <div class="form-group">
+              <label for="remember-subject">New holder (subject)</label>
+              <input type="text" id="remember-subject" value="user-456" placeholder="user-456">
+            </div>
+            <div class="btn-row" style="justify-content: flex-start; margin-bottom: 0;">
+              <button class="btn" id="btn-remember">Remember</button>
+              <button class="btn btn-secondary" id="btn-copy-child" disabled>Copy child token</button>
+            </div>
+            <div id="remember-token" class="token-display" hidden></div>
+            <div id="remember-output" class="output empty">Child token will appear here.</div>
+          </div>
+        </section>
+
+        <!-- Relinquish -->
+        <section class="panel" id="panel-relinquish" role="tabpanel">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">↩</div>
+              <h3>Voluntary surrender</h3>
+            </div>
+            <div class="form-group">
+              <label for="relinquish-token">Token to relinquish</label>
+              <textarea id="relinquish-token" placeholder="Paste a valid token..."></textarea>
+            </div>
+            <div class="btn-row" style="justify-content: flex-start; margin-bottom: 0;">
+              <button class="btn" id="btn-relinquish">Relinquish</button>
+              <button class="btn btn-secondary" id="btn-displace">Simulate forced displacement</button>
+            </div>
+            <div id="relinquish-output" class="output empty">Receipt or log will appear here.</div>
+          </div>
+        </section>
+
+        <!-- Decode -->
+        <section class="panel" id="panel-decode" role="tabpanel">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">{ }</div>
+              <h3>Decode without verifying</h3>
+            </div>
+            <p class="hint" style="margin-bottom: 1rem;">Reads the payload only. Do not use for authentication.</p>
+            <div class="form-group">
+              <label for="decode-token">Token</label>
+              <textarea id="decode-token" placeholder="Paste any ROR-shaped token..."></textarea>
+            </div>
+            <div class="btn-row" style="justify-content: flex-start; margin-bottom: 0;">
+              <button class="btn" id="btn-decode">Decode</button>
+            </div>
+            <div id="decode-output" class="output empty">Decoded payload will appear here.</div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p>All processing happens locally in your browser</p>
+      <div class="footer-links">
+        <a href="index.html">Docs</a>
+        <a href="../spec/resolution-194.md">Resolution 194</a>
+        <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/ror.browser.js"></script>
+  <script src="js/playground.js"></script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ror — tokens that never expire</title>
+  <meta name="description" content="ror-tokens — TypeScript library for signed tokens with no expiry. Named after sumud and UN Resolution 194 — the Right of Return.">
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="site-brand">
+        <a href="index.html" class="site-logo-link">
+          <img src="assets/logo.png" alt="ror — Key of Return" class="site-logo" width="52" height="52">
+        </a>
+        <p class="site-subtitle">صمود (*sumud*) — steadfastness</p>
+      </div>
+      <nav class="site-nav">
+        <a href="index.html" class="active">Docs</a>
+        <a href="playground.html">Playground</a>
+        <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <img src="assets/logo.png" alt="ror — Key of Return" class="hero-logo" width="140">
+    <h1>ror</h1>
+    <p class="hero-tagline">Stateless signed tokens with no expiration</p>
+    <p class="hero-sumud"><em>صمود</em> (<em>sumud</em>) — steadfastness. To remain. To endure.</p>
+    <div class="hero-badges">
+      <span class="badge-pill accent">TypeScript</span>
+      <span class="badge-pill">Zero dependencies</span>
+      <span class="badge-pill">HMAC-SHA256</span>
+      <span class="badge-pill">MIT</span>
+    </div>
+    <div class="btn-row">
+      <a class="btn" href="playground.html">Open playground</a>
+      <a class="btn btn-secondary" href="#install">Get started</a>
+    </div>
+  </section>
+
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-icon">∞</div>
+      <h3>No expiration</h3>
+      <p>Tokens have no <code>exp</code> or <code>nbf</code>. Valid as long as the signature holds.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">↳</div>
+      <h3>Generational transfer</h3>
+      <p>Pass claims to the next holder with <code>remember()</code>. Origin and lineage preserved.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚖</div>
+      <h3>Trust scoring</h3>
+      <p><code>weight()</code> increases with time held and proximity to the original holder.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⛓</div>
+      <h3>Chain of custody</h3>
+      <p>Full holder history via <code>lineage</code> and verifiable surrender receipts.</p>
+    </div>
+  </div>
+
+  <div class="quote-grid-wrap">
+    <div class="quote-grid">
+    <div class="quote-card">
+      <p class="quote-title">Sumud (صمود)</p>
+      <p>For generations, Palestinian refugees have kept the keys to their homes. That is sumud.</p>
+    </div>
+    <div class="quote-card red-accent">
+      <p>"The refugees wishing to return to their homes and live at peace with their neighbours should be permitted to do so at the earliest practicable date."</p>
+      <p class="quote-attr">— UN General Assembly Resolution 194 (III), 1948</p>
+    </div>
+    </div>
+  </div>
+
+  <div class="docs-layout">
+    <aside class="sidebar">
+      <p class="sidebar-title">On this page</p>
+      <nav>
+        <a href="#install">Installation</a>
+        <a href="#usage">Usage</a>
+        <a href="#token-structure">Token structure</a>
+        <a href="#weight">Weight</a>
+        <a href="#api">API reference</a>
+        <a href="#use-cases">Use cases</a>
+        <a href="#forced-displacement">forcedDisplacement</a>
+        <a href="#about">About</a>
+      </nav>
+    </aside>
+
+    <article class="docs-content">
+      <h2 id="install">Installation</h2>
+      <div class="code-block">
+        <pre><code>npm install ror-tokens
+# or
+yarn add ror-tokens</code></pre>
+      </div>
+    <p class="section-intro">Requires Node.js 18+. Uses the built-in <code>crypto</code> module — zero dependencies.</p>
+
+      <h2 id="usage">Usage</h2>
+      <p class="section-intro">JWT assumes access is temporary. <strong>ror</strong> starts from the opposite assumption.</p>
+      <div class="code-block">
+        <pre><code>import {
+  claim,
+  verify,
+  remember,
+  relinquish,
+  weight,
+} from "ror-tokens";
+
+const secret = process.env.SECRET!;
+
+// Issue a token — no expiry
+const token = claim({
+  subject: "user-123",
+  origin: "your-app",
+  secret,
+});
+
+// Verify — valid as long as the signature holds
+const result = verify(token, secret);
+// { valid: true, subject: "user-123", generation: 0, weight: 1.0, ... }
+
+// Pass to the next holder
+const child = remember(token, {
+  subject: "user-456",
+  secret,
+});
+
+// Voluntary surrender
+const receipt = relinquish(token, secret);</code></pre>
+      </div>
+
+      <h2 id="token-structure">Token structure</h2>
+      <p>Wire format: <code>{base64url(payload)}.{hmac_signature}</code></p>
+      <div class="code-block">
+        <pre><code>{
+  "sub": "user-123",
+  "origin": "your-app",
+  "iat": 1750000000,
+  "generation": 0,
+  "lineage": ["user-123"],
+  "ror": true
+}</code></pre>
+      </div>
+
+      <h2 id="weight">Weight</h2>
+      <p class="section-intro">Trust score grows with age and decreases with generational depth.</p>
+      <div class="code-block">
+        <pre><code>weight(token); // ~1.0  on day one
+weight(token); // ~1.5  after one year
+weight(token); // ~3.5  after five years
+
+const child = remember(token, { subject: "child", secret });
+weight(child); // ~1.25 after one year</code></pre>
+      </div>
+      <p>Formula: <code>1.0 + (years × 0.5) + (1 / (generation + 1) × 0.5)</code></p>
+
+      <h2 id="api">API reference</h2>
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Function</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>claim({ subject, origin, secret, data? })</code></td>
+            <td>Issue a new generation-0 token</td>
+          </tr>
+          <tr>
+            <td><code>verify(token, secret)</code></td>
+            <td>Verify signature and decode. Returns age, weight, lineage.</td>
+          </tr>
+          <tr>
+            <td><code>remember(token, { subject, secret })</code></td>
+            <td>Pass claim to next holder. Increments generation, extends lineage.</td>
+          </tr>
+          <tr>
+            <td><code>relinquish(token, secret)</code></td>
+            <td>Voluntary surrender. Returns a signed receipt.</td>
+          </tr>
+          <tr>
+            <td><code>verifyReceipt(receipt, secret)</code></td>
+            <td>Verify a relinquishment receipt</td>
+          </tr>
+          <tr>
+            <td><code>forcedDisplacement(token, { authority, reason? })</code></td>
+            <td>Log forced revocation to stderr</td>
+          </tr>
+          <tr>
+            <td><code>weight(token)</code> / <code>age(token)</code></td>
+            <td>Trust score and time held</td>
+          </tr>
+          <tr>
+            <td><code>lineage(token)</code> / <code>origin(token)</code> / <code>generation(token)</code></td>
+            <td>Chain of custody metadata</td>
+          </tr>
+          <tr>
+            <td><code>decode(token)</code> / <code>isROR(token)</code></td>
+            <td>Inspect without verifying (not for auth)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 id="use-cases">Use cases</h2>
+      <div class="use-case-grid">
+        <div class="use-case-item">
+          <strong>Long-lived API keys</strong>
+          <span>Integrations stay valid without rotation schedules</span>
+        </div>
+        <div class="use-case-item">
+          <strong>Family subscriptions</strong>
+          <span>Parent issues a claim; dependents inherit via <code>remember()</code></span>
+        </div>
+        <div class="use-case-item">
+          <strong>Offline-first apps</strong>
+          <span>Tokens remain valid during extended offline periods</span>
+        </div>
+        <div class="use-case-item">
+          <strong>B2B partnerships</strong>
+          <span>Partner weight grows with relationship tenure</span>
+        </div>
+        <div class="use-case-item">
+          <strong>Archive access</strong>
+          <span>Access granted today stays verifiable years later</span>
+        </div>
+        <div class="use-case-item">
+          <strong>Audit trails</strong>
+          <span>Full holder history and verifiable surrender receipts</span>
+        </div>
+      </div>
+
+      <h2 id="forced-displacement">forcedDisplacement()</h2>
+      <div class="notice">
+        There is no <code>suppressWarning</code> option. Every forced revocation is written to
+        <code>stderr</code> — the holder did not choose this, and that is always recorded.
+      </div>
+      <p>This function logs the displacement but does not invalidate the token. Actual revocation requires secret rotation or an application-level blocklist.</p>
+
+      <h2 id="about">About</h2>
+      <p>
+        <code>ror</code> is named after <em>sumud</em> (صمود) and
+        <a href="../spec/resolution-194.md">UN Resolution 194</a> — the Right of Return.
+        Nearly eight decades later, that right has not been honored. It has also not expired.
+        Neither do tokens issued by this library.
+      </p>
+      <p>License: <a href="../LICENSE">MIT</a></p>
+    </article>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p>ror — tokens that never expire</p>
+      <div class="footer-links">
+        <a href="playground.html">Playground</a>
+        <a href="../spec/resolution-194.md">Resolution 194</a>
+        <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Highlight active sidebar link on scroll
+    const sections = document.querySelectorAll(".docs-content h2[id]");
+    const navLinks = document.querySelectorAll(".sidebar nav a");
+
+    function updateNav() {
+      let current = "";
+      sections.forEach((section) => {
+        if (window.scrollY >= section.offsetTop - 120) {
+          current = section.getAttribute("id");
+        }
+      });
+      navLinks.forEach((link) => {
+        link.classList.toggle("active", link.getAttribute("href") === "#" + current);
+      });
+    }
+
+    window.addEventListener("scroll", updateNav, { passive: true });
+    updateNav();
+  </script>
+</body>
+</html>
