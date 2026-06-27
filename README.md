@@ -14,8 +14,8 @@
 </p>
 
 <p align="center">
-  <a href="./docs/">Documentation</a> ·
-  <a href="./docs/playground.html">Playground</a> ·
+  <a href="https://moddatherrashed.github.io/ror-tokens/">Documentation</a> ·
+  <a href="https://moddatherrashed.github.io/ror-tokens/playground.html">Playground</a> ·
   <a href="./spec/resolution-194.md">Resolution 194</a>
 </p>
 
@@ -164,23 +164,16 @@ Note: this function does not invalidate the token on its own. Actual revocation 
 
 ## Documentation
 
-Interactive documentation and a browser playground are in the [`docs/`](./docs/) directory.
+**Live docs:** [moddatherrashed.github.io/ror-tokens](https://moddatherrashed.github.io/ror-tokens/)
 
 | Resource | Description |
 | -------- | ----------- |
-| [Docs](./docs/index.html) | Full API reference and guides |
-| [Playground](./docs/playground.html) | Create and verify tokens in the browser |
+| [Docs](https://moddatherrashed.github.io/ror-tokens/) | Full API reference and guides |
+| [Playground](https://moddatherrashed.github.io/ror-tokens/playground.html) | Create and verify tokens in the browser |
 | [Example](./example/) | Runnable Node.js demo |
 | [Resolution 194](./spec/resolution-194.md) | Background on the Right of Return |
 
-### GitHub Pages
-
-1. Push the repository to GitHub
-2. Open **Settings → Pages**
-3. Set source to **Deploy from a branch**, folder **`/docs`**
-4. The site will be available at `https://<username>.github.io/<repo>/`
-
-The playground uses Web Crypto in the browser and produces tokens compatible with the `ror-tokens` npm package.
+Source for the docs site lives in [`docs/`](./docs/). The playground uses Web Crypto in the browser and produces tokens compatible with the `ror-tokens` npm package.
 
 ## License
 
