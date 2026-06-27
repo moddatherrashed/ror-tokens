@@ -31,7 +31,7 @@ The library also supports generational transfer (`remember()`), voluntary surren
 
 ## Background
 
-`ror` is named after [UN General Assembly Resolution 194 (1948)](./spec/resolution-194.md) — the Right of Return — and after *sumud* (صمود), the Palestinian practice of steadfastness: keeping the keys to one's home and passing them to the next generation.
+`ror` is named after [UN General Assembly Resolution 194 (1948)](./spec/resolution-194.md) — the Right of Return — and after _sumud_ (صمود), the Palestinian practice of steadfastness: keeping the keys to one's home and passing them to the next generation.
 
 Resolution 194 affirms that refugees wishing to return to their homes should be permitted to do so. Nearly eight decades later, that right has not been honored. It has also not expired. This library applies the same principle to authentication tokens.
 
@@ -112,21 +112,21 @@ Payload:
 
 ## API reference
 
-| Function | Description |
-| -------- | ----------- |
-| `claim({ subject, origin, secret, data? })` | Issue a generation-0 token |
-| `verify(token, secret)` | Verify signature; returns age, weight, lineage |
-| `remember(token, { subject, secret })` | Transfer claim to a new holder |
-| `relinquish(token, secret)` | Voluntary surrender; returns signed receipt |
-| `verifyReceipt(receipt, secret)` | Verify a relinquishment receipt |
-| `forcedDisplacement(token, { authority, reason? })` | Log forced revocation to `stderr` |
-| `weight(token)` | Trust score based on age and generation |
-| `age(token)` | Time held by the current holder |
-| `lineage(token)` | Full chain of custody |
-| `origin(token)` | Original issuing application |
-| `generation(token)` | Transfer depth (`0` = original) |
-| `isROR(token)` | Check whether a string is a ROR token |
-| `decode(token)` | Decode payload without verifying (inspection only) |
+| Function                                            | Description                                        |
+| --------------------------------------------------- | -------------------------------------------------- |
+| `claim({ subject, origin, secret, data? })`         | Issue a generation-0 token                         |
+| `verify(token, secret)`                             | Verify signature; returns age, weight, lineage     |
+| `remember(token, { subject, secret })`              | Transfer claim to a new holder                     |
+| `relinquish(token, secret)`                         | Voluntary surrender; returns signed receipt        |
+| `verifyReceipt(receipt, secret)`                    | Verify a relinquishment receipt                    |
+| `forcedDisplacement(token, { authority, reason? })` | Log forced revocation to `stderr`                  |
+| `weight(token)`                                     | Trust score based on age and generation            |
+| `age(token)`                                        | Time held by the current holder                    |
+| `lineage(token)`                                    | Full chain of custody                              |
+| `origin(token)`                                     | Original issuing application                       |
+| `generation(token)`                                 | Transfer depth (`0` = original)                    |
+| `isROR(token)`                                      | Check whether a string is a ROR token              |
+| `decode(token)`                                     | Decode payload without verifying (inspection only) |
 
 ## Weight
 
@@ -136,25 +136,25 @@ Trust score formula:
 weight = 1.0 + (years_held × 0.5) + (1 / (generation + 1) × 0.5)
 ```
 
-| Holder | Age | Approx. weight |
-| ------ | --- | -------------- |
-| Generation 0 | Day 1 | 1.0 |
-| Generation 0 | 1 year | 1.5 |
-| Generation 0 | 5 years | 3.5 |
-| Generation 1 | 1 year | 1.25 |
+| Holder       | Age     | Approx. weight |
+| ------------ | ------- | -------------- |
+| Generation 0 | Day 1   | 1.0            |
+| Generation 0 | 1 year  | 1.5            |
+| Generation 0 | 5 years | 3.5            |
+| Generation 1 | 1 year  | 1.25           |
 
 Useful for rate limiting, trust tiers, voting weight, or any policy where tenure should matter.
 
 ## Use cases
 
-| Scenario | How `ror` helps |
-| -------- | --------------- |
-| Long-lived API keys | Integrations stay valid without rotation schedules |
-| Family subscriptions | Parent issues a claim; dependents inherit via `remember()` |
-| Offline-first apps | Tokens remain valid during extended offline periods |
-| B2B partnerships | Partner weight grows automatically with relationship tenure |
-| Archive access | Access granted today remains verifiable years later |
-| Audit trails | Full holder history and verifiable surrender receipts |
+| Scenario             | How `ror` helps                                             |
+| -------------------- | ----------------------------------------------------------- |
+| Long-lived API keys  | Integrations stay valid without rotation schedules          |
+| Family subscriptions | Parent issues a claim; dependents inherit via `remember()`  |
+| Offline-first apps   | Tokens remain valid during extended offline periods         |
+| B2B partnerships     | Partner weight grows automatically with relationship tenure |
+| Archive access       | Access granted today remains verifiable years later         |
+| Audit trails         | Full holder history and verifiable surrender receipts       |
 
 ## `forcedDisplacement()`
 
@@ -166,19 +166,15 @@ Note: this function does not invalidate the token on its own. Actual revocation 
 
 **Live docs:** [moddatherrashed.github.io/ror-tokens](https://moddatherrashed.github.io/ror-tokens/)
 
-| Resource | Description |
-| -------- | ----------- |
-| [Docs](https://moddatherrashed.github.io/ror-tokens/) | Full API reference and guides |
+| Resource                                                                   | Description                             |
+| -------------------------------------------------------------------------- | --------------------------------------- |
+| [Docs](https://moddatherrashed.github.io/ror-tokens/)                      | Full API reference and guides           |
 | [Playground](https://moddatherrashed.github.io/ror-tokens/playground.html) | Create and verify tokens in the browser |
-| [Example](./example/) | Runnable Node.js demo |
-| [Resolution 194](./spec/resolution-194.md) | Background on the Right of Return |
+| [Example](./example/)                                                      | Runnable Node.js demo                   |
+| [Resolution 194](./spec/resolution-194.md)                                 | Background on the Right of Return       |
 
 Source for the docs site lives in [`docs/`](./docs/). The playground uses Web Crypto in the browser and produces tokens compatible with the `ror-tokens` npm package.
 
 ## License
 
 MIT — see [LICENSE](./LICENSE).
-
-## Publishing
-
-See [PUBLISHING.md](./PUBLISHING.md) for npm publish steps and package name options.
